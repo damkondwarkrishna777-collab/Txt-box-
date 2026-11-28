@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>KRIGA – Our Little Universe</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--sky:#87CEEB;--pink:#FFC8DD;--lav:#CDB4DB;--pur:#9B72CF;--mid:#101A3A;--glass:rgba(255,255,255,.12)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--mid);color:#fff;font-family:Quicksand,system-ui,sans-serif;overflow:hidden}
+canvas#bg{position:fixed;inset:0;width:100%;height:100%}
+h1,h2,.btn{font-family:'Baloo 2',system-ui,sans-serif}
+.scene{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;transition:opacity .9s}
+.scene.off{opacity:0;pointer-events:none}
+.btn{border:0;border-radius:99px;padding:14px 26px;font-size:1.05rem;font-weight:800;color:var(--mid);background:linear-gradient(135deg,var(--pink),var(--sky));box-shadow:0 0 24px rgba(135,206,235,.6);cursor:pointer;min-height:48px}
+.btn:hover{transform:scale(1.05)}.btn:focus-visible,.tab:focus-visible,.cell:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#intro h1{font-size:clamp(1.8rem,7vw,3.2rem);margin:6px 0 16px}
+.chars{display:flex;gap:10px;align-items:flex-end}
+.chars svg{width:min(40vw,190px);cursor:pointer;animation:bob 1.6s ease-in-out infinite}
+.chars svg:nth-child(2){animation-delay:.8s}
+@keyframes bob{50%{transform:translateY(-14px) rotate(3deg)}}
+.arm{transform-origin:20px 100px;animation:wave 1s ease-in-out infinite alternate}
+@keyframes wave{to{transform:rotate(-35deg)}}
+.float{position:fixed;font-size:2rem;animation:drift 9s linear infinite;opacity:.85}
+@keyframes drift{from{transform:translateY(105vh)}to{transform:translateY(-15vh) rotate(25deg)}}
+#warp h2{font-size:clamp(1.5rem,6vw,2.6rem);text-shadow:0 0 20px #000;animation:pop 3s forwards}
+@keyframes pop{from{opacity:0;transform:scale(.8)}30%,80%{opacity:1;transform:none}to{opacity:0}}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity 1s}
+#app.on{opacity:1;pointer-events:auto}
+header{padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 6px;display:flex;justify-content:space-between;align-items:center}
+header h2{font-size:1.5rem}header small{opacity:.8}
+main{flex:1;overflow:auto;padding:10px 16px 90px}
+.card{background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.3);border-radius:22px;padding:18px;margin-bottom:14px;max-width:560px;margin-inline:auto}
+.card h3{font-family:'Baloo 2';margin-bottom:8px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;padding:8px 6px calc(env(safe-area-inset-bottom,0px) + 8px);background:rgba(16,26,58,.8);backdrop-filter:blur(14px);border-top:1px solid rgba(255,255,255,.2)}
+.tab{background:none;border:0;color:#fff;font:inherit;font-size:.75rem;padding:6px 10px;border-radius:14px;min-height:48px;cursor:pointer}
+.tab span{display:block;font-size:1.4rem}.tab[aria-selected=true]{background:rgba(155,114,207,.55)}
+.sec{display:none}.sec.on{display:block}
+.big{font-size:1.15rem;min-height:3.2em;margin:10px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.chip{border:1px solid rgba(255,255,255,.4);background:var(--glass);color:#fff;border-radius:99px;padding:10px 16px;font:inherit;cursor:pointer;min-height:44px}
+.chip[aria-pressed=true]{background:var(--pur)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:270px;margin:12px auto}
+.cell{aspect-ratio:1;font-size:2.2rem;border-radius:16px;border:0;background:var(--glass);color:#fff;cursor:pointer}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<section id="intro" class="scene">
+ <span class="float" style="left:8%;animation-delay:0s">☁️</span><span class="float" style="left:30%;animation-delay:3s">🦋</span><span class="float" style="left:62%;animation-delay:5s">🪐</span><span class="float" style="left:85%;animation-delay:1.5s">😂</span><span class="float" style="left:48%;animation-delay:7s">⭐</span>
+ <div class="chars" aria-label="Cartoon best friends Krishhh and Gauri">
+  <svg id="c1" viewBox="0 0 120 150" role="img" aria-label="Krishhh"><rect x="30" y="95" width="60" height="45" rx="20" fill="#87CEEB"/><g class="arm"><rect x="12" y="98" width="16" height="38" rx="8" fill="#FFE0BD"/></g><circle cx="60" cy="55" r="40" fill="#FFE0BD"/><path d="M20 50q5-45 40-40t40 40q-20-20-40-18t-40 18" fill="#101A3A"/><circle cx="45" cy="58" r="5" fill="#101A3A"/><circle cx="75" cy="58" r="5" fill="#101A3A"/><path class="mouth" d="M42 72q18 20 36 0z" fill="#fff" stroke="#101A3A" stroke-width="3"/></svg>
+  <svg id="c2" viewBox="0 0 120 150" role="img" aria-label="Gauri"><rect x="30" y="95" width="60" height="45" rx="20" fill="#FFC8DD"/><g class="arm"><rect x="12" y="98" width="16" height="38" rx="8" fill="#F5CBA7"/></g><circle cx="22" cy="75" r="14" fill="#5b3a8c"/><circle cx="98" cy="75" r="14" fill="#5b3a8c"/><circle cx="60" cy="55" r="40" fill="#F5CBA7"/><path d="M20 55q0-45 40-45t40 45q-15-25-40-22t-40 22" fill="#5b3a8c"/><circle cx="45" cy="58" r="5" fill="#101A3A"/><circle cx="75" cy="58" r="5" fill="#101A3A"/><path class="mouth" d="M42 72q18 20 36 0z" fill="#fff" stroke="#101A3A" stroke-width="3"/></svg>
+ </div>
+ <h1>HEYYYY! WELCOME TO KRIGA 😂</h1>
+ <button class="btn" id="go">LET'S EXPLORE 🚀</button>
+ <p style="margin-top:12px;opacity:.8;font-size:.9rem">Tap the characters for funny faces</p>
+</section>
+<section id="warp" class="scene off"><h2>Welcome to a universe full of adventures!</h2></section>
+
+<div id="app">
+ <header><div><h2>KRIGA 🌌</h2><small>Two Best Friends. One Crazy Universe. Unlimited Memories!</small></div></header>
+ <main>
+  <div id="s-home" class="sec on"><div class="card"><h3>Our Little Universe</h3><p>Pick a tab below. Comedy Zone, Games, Mood Check and Sky Explorer work right now. Chat, gallery and the rest need the Supabase backend (see README note).</p></div></div>
+  <div id="s-comedy" class="sec"><div class="card"><h3>😂 Comedy Zone</h3><p class="big" id="joke" aria-live="polite">Press a button for chaos.</p><div class="row"><button class="chip" data-k="greet">Funny greeting</button><button class="chip" data-k="roast">Friendly roast</button><button class="chip" data-k="news">Breaking news</button><button class="chip" data-k="chal">Silly challenge</button></div></div></div>
+  <div id="s-games" class="sec">
+   <div class="card"><h3>❌⭕ Tic Tac Toe (same device)</h3><div class="grid" id="ttt"></div><p id="tttMsg" aria-live="polite" style="text-align:center">X starts</p><div class="row" style="justify-content:center"><button class="chip" id="tttReset">New game</button></div></div>
+   <div class="card"><h3>✊✋✌️ Rock Paper Scissors vs Universe</h3><div class="row" id="rps"></div><p class="big" id="rpsMsg" aria-live="polite"></p><p>Score: You <b id="sy">0</b> – Universe <b id="su">0</b></p></div>
+  </div>
+  <div id="s-mood" class="sec"><div class="card"><h3>😊 Mood Check</h3><p>Pick today's mood. (Saved on this device only until Supabase is connected.)</p><div class="row" id="moods"></div><p class="big" id="moodMsg" aria-live="polite"></p></div></div>
+  <div id="s-sky" class="sec"><div class="card"><h3>🌌 Sky Explorer</h3><p>Change the sky behind everything.</p><div class="row" id="skies"></div></div></div>
+ </main>
+ <nav role="tablist" id="nav"></nav>
+</div>
+
+<script>
+const $=s=>document.querySelector(s),cv=$('#bg'),cx=cv.getContext('2d');
+let W,H,mode='aurora',t=0,warpStart=0;
+const SKIES={
+ 'Iceland 🇮🇸':{c:[[16,240,140],[0,220,200],[90,255,120]],top:'#04122a',bot:'#0b2a3a'},
+ 'Norway 🇳🇴':{c:[[155,114,207],[90,120,255],[180,90,230]],top:'#0a0830',bot:'#1a1850'},
+ 'Finland 🇫🇮':{c:[[255,110,200],[40,240,150],[255,170,230]],top:'#0c0a2c',bot:'#241040'},
+ 'Galaxy 🪐':{c:[[255,80,200],[0,230,255],[150,80,255]],top:'#06000f',bot:'#1c0a3a'},
+ 'Moonlight 🌙':{c:[[90,130,220],[135,206,235],[70,90,180]],top:'#050a1e',bot:'#101A3A'}};
+let cur=SKIES['Iceland 🇮🇸'],from=cur,mix=1;
+const stars=[...Array(140)].map(()=>({x:Math.random(),y:Math.random()*.7,r:Math.random()*1.4+.3,p:Math.random()*6}));
+const warp=[...Array(220)].map(()=>({a:Math.random()*6.28,d:Math.random(),s:.4+Math.random()}));
+let shoot=null;
+function size(){const r=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*r;cv.height=H*r;cx.setTransform(r,0,0,r,0,0)}
+addEventListener('resize',size);size();
+const L=(a,b,k)=>a+(b-a)*k;
+function col(i,al){const a=from.c[i],b=cur.c[i];return`rgba(${L(a[0],b[0],mix)|0},${L(a[1],b[1],mix)|0},${L(a[2],b[2],mix)|0},${al})`}
+function aurora(){
+ const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,cur.top);g.addColorStop(1,cur.bot);cx.fillStyle=g;cx.fillRect(0,0,W,H);
+ stars.forEach(s=>{cx.globalAlpha=.4+.6*Math.abs(Math.sin(t+s.p));cx.fillStyle='#fff';cx.beginPath();cx.arc(s.x*W,s.y*H,s.r,0,6.28);cx.fill()});cx.globalAlpha=1;
+ if(!shoot&&Math.random()<.004)shoot={x:Math.random()*W,y:Math.random()*H*.3,l:0};
+ if(shoot){cx.strokeStyle='#fff';cx.lineWidth=2;cx.beginPath();cx.moveTo(shoot.x-shoot.l,shoot.y-shoot.l*.4);cx.lineTo(shoot.x-shoot.l+40,shoot.y-shoot.l*.4+16);cx.stroke();shoot.l+=14;if(shoot.l>W*.5)shoot=null}
+ cx.globalCompositeOperation='lighter';
+ for(let i=0;i<3;i++){for(let x=0;x<=W;x+=8){
+  const y=H*(.28+i*.07)+Math.sin(x*.004+t*.5+i*2)*H*.07+Math.sin(x*.011+t*.8)*H*.02,h=H*(.25+.08*Math.sin(x*.006+t+i));
+  const gr=cx.createLinearGradient(0,y-h,0,y+20);gr.addColorStop(0,col(i,0));gr.addColorStop(.7,col(i,.28));gr.addColorStop(1,col(i,0));
+  cx.fillStyle=gr;cx.fillRect(x,y-h,8,h+20)}}
+ cx.globalCompositeOperation='source-over';
+ cx.fillStyle='#f4f1e0';cx.shadowColor='#fff';cx.shadowBlur=30;cx.beginPath();cx.arc(W*.8,H*.17,Math.min(W,H)*.05,0,6.28);cx.fill();cx.shadowBlur=0;
+ cx.fillStyle='#050912';cx.beginPath();cx.moveTo(0,H);cx.lineTo(0,H*.78);
+ for(let x=0;x<=W;x+=20)cx.lineTo(x,H*.76-Math.abs(Math.sin(x*.006+1))*H*.14-Math.sin(x*.03)*6);
+ cx.lineTo(W,H);cx.fill();
+ const lk=cx.createLinearGradient(0,H*.88,0,H);lk.addColorStop(0,col(0,.35));lk.addColorStop(1,'#050912');cx.fillStyle=lk;cx.fillRect(0,H*.88,W,H*.12);
+}
+function warpFx(){
+ cx.fillStyle='rgba(6,0,20,.35)';cx.fillRect(0,0,W,H);
+ const k=Math.min((t-warpStart)/3,1),sp=.01+k*.06;
+ warp.forEach(s=>{const x0=W/2+Math.cos(s.a)*s.d*W*.8,y0=H/2+Math.sin(s.a)*s.d*W*.8;s.d+=sp*s.s;if(s.d>1.2)s.d=.02;
+  const x1=W/2+Math.cos(s.a)*s.d*W*.8,y1=H/2+Math.sin(s.a)*s.d*W*.8;
+  cx.strokeStyle=`hsl(${s.a*57+t*40},90%,75%)`;cx.lineWidth=1+s.d*2;cx.beginPath();cx.moveTo(x0,y0);cx.lineTo(x1,y1);cx.stroke()});
+ cx.fillStyle='rgba(255,80,200,.08)';cx.beginPath();cx.arc(W*.3,H*.4,W*.3,0,6.28);cx.fill();
+}
+function loop(){t+=.016;if(mix<1)mix=Math.min(1,mix+.012);mode==='warp'?warpFx():aurora();requestAnimationFrame(loop)}
+loop();
+function setSky(n){from=cur;cur=SKIES[n];mix=0}
+
+// intro
+const faces=['M42 72q18 20 36 0z','M45 78q15-12 30 0','M40 70h40','M50 72a10 10 0 1 0 20 0z'];
+['c1','c2'].forEach(id=>{let i=0;$('#'+id).onclick=()=>{i=(i+1)%faces.length;$('#'+id+' .mouth').setAttribute('d',faces[i])}});
+$('#go').onclick=()=>{$('#intro').classList.add('off');$('#warp').classList.remove('off');mode='warp';warpStart=t;cx.fillStyle='#06000f';cx.fillRect(0,0,W,H);
+ setTimeout(()=>{$('#warp').classList.add('off');mode='aurora';from=cur;mix=0;$('#app').classList.add('on')},3200)};
+
+// nav
+const TABS=[['home','🏠','Home'],['comedy','😂','Comedy'],['games','🎮','Games'],['mood','😊','Mood'],['sky','🌌','Sky']];
+TABS.forEach(([id,ic,lb],i)=>{const b=document.createElement('button');b.className='tab';b.role='tab';b.setAttribute('aria-selected',i==0);b.innerHTML=`<span>${ic}</span>${lb}`;
+ b.onclick=()=>{document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));$('#s-'+id).classList.add('on');document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===b))};$('#nav').append(b)});
+
+// comedy
+const J={greet:['Areyyyy uth re legend 😂','Kay challay boss? 😎','Oye hero! Universe waited for you 🌟'],
+ roast:['Your brain is under maintenance 🤣','Your plans have more buffering than a 2G video 🐌','You are the reason snooze buttons exist 😴'],
+ news:['Breaking News: Aaj pan kahi productive zala nahi!','Warning: Excessive bakchodi detected! 🚨','Update: Nap scheduled. Universe on hold 💤'],
+ chal:['Challenge: speak only in movie dialogues for 5 minutes 🎬','Challenge: send a selfie with your silliest face 🤪','Challenge: invent a handshake and teach it to your friend 🤝']};
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const a=J[b.dataset.k];$('#joke').textContent=a[Math.random()*a.length|0]});
+
+// tic tac toe
+let bd,turn,over;const WL=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+function tttInit(){bd=Array(9).fill('');turn='X';over=false;$('#tttMsg').textContent='X starts';$('#ttt').innerHTML='';
+ bd.forEach((_,i)=>{const c=document.createElement('button');c.className='cell';c.setAttribute('aria-label','cell '+(i+1));c.onclick=()=>{if(over||bd[i])return;bd[i]=turn;c.textContent=turn;
+  const w=WL.find(l=>l.every(k=>bd[k]===turn));
+  if(w){over=true;$('#tttMsg').textContent='🎉 '+turn+' wins!'}else if(bd.every(Boolean)){over=true;$('#tttMsg').textContent="It's a draw 🤝"}else{turn=turn==='X'?'O':'X';$('#tttMsg').textContent=turn+"'s turn"}};$('#ttt').append(c)})}
+$('#tttReset').onclick=tttInit;tttInit();
+
+// rps
+let sy=0,su=0;const R=['✊','✋','✌️'];
+R.forEach((e,i)=>{const b=document.createElement('button');b.className='chip';b.textContent=e;b.setAttribute('aria-label','play '+e);b.onclick=()=>{const u=Math.random()*3|0,d=(i-u+3)%3;
+ let m=d==0?'Draw 🤝':d==1?(sy++,'You win 🎉'):(su++,'Universe wins 😈');$('#rpsMsg').textContent=`${e} vs ${R[u]} – ${m}`;$('#sy').textContent=sy;$('#su').textContent=su};$('#rps').append(b)});
+
+// mood
+const MD={'😄 Happy':'Sunshine mode on!','🤩 Excited':'Zoomies detected!','😴 Tired':'Recharge needed, legend.','🤔 Confused':'Join the club.','😢 Sad':'Virtual high-five incoming 🖐️','😠 Angry':'Deep breath. Snack time?','😌 Relaxed':'Chill level: lake at midnight.'};
+Object.keys(MD).forEach(k=>{const b=document.createElement('button');b.className='chip';b.textContent=k;b.setAttribute('aria-pressed',false);
+ b.onclick=()=>{document.querySelectorAll('#moods .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#moodMsg').textContent=MD[k]};$('#moods').append(b)});
+
+// skies
+Object.keys(SKIES).forEach(k=>{const b=document.createElement('button');b.className='chip';b.textContent=k;b.onclick=()=>setSky(k);$('#skies').append(b)});
+</script></body></html>
